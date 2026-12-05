@@ -784,15 +784,14 @@
     },
   };
 
-  // "Next project" follows the order of the cards on the homepage.
+  // "Next project" follows the order of the cards on the page, so a project whose card is
+  // switched off (e.g. Sporting Lagos) is skipped too
   var ORDER = [];
   document.querySelectorAll('.work-card[href^="#work/"]').forEach(function (card) {
     var slug = card.getAttribute("href").slice(6);
     if (PROJECTS[slug] && ORDER.indexOf(slug) === -1) ORDER.push(slug);
   });
-  Object.keys(PROJECTS).forEach(function (slug) {
-    if (ORDER.indexOf(slug) === -1) ORDER.push(slug);
-  });
+  if (!ORDER.length) ORDER = Object.keys(PROJECTS);
   var CLOSE_MS = 600;
 
   var overlay = document.getElementById("case-study");
