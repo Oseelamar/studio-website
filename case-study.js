@@ -107,7 +107,7 @@
             "But we didn’t want them to feel completely static either.",
           ],
         },
-        { type: "gallery", count: 4 },
+        { type: "media", variant: "bleed", ratio: "1440 / 810", mobile: { height: "min(100vw, 480px)", position: "50% 50%" }, image: { pillars: true, alt: "The three pillar illustrations sliding past one by one; the one in the centre fills with the blue-to-gold gradient while the others stay as outlines" } },
         {
           type: "chapter",
           title: "A Small Moment of Discovery",
@@ -827,6 +827,9 @@
           '<img class="case-dna__helix" src="assets/work/claremont-dna/dna.jpg" alt="" loading="lazy" decoding="async">' +
           '<img class="case-dna__grid" src="assets/work/claremont-dna/grid.svg" alt="" loading="lazy">' +
           "</div>"
+        : image && image.pillars
+        ? // Claremont-Amani "Our three pillars": the illustrations slide past on a loop (startPillars)
+          '<div class="case-pillars" role="img" aria-label="' + image.alt + '"></div>'
         : image && image.video
         ? '<video src="' + image.src + '"' + (image.poster ? ' poster="' + image.poster + '"' : "") +
           ' aria-label="' + image.alt + '"' + mediaStyle(image) + " autoplay muted loop playsinline></video>"
@@ -837,6 +840,68 @@
       (caption ? '<figcaption class="case-caption">' + caption + "</figcaption>" : "") +
       "</figure>"
     );
+  }
+
+  // Pillars carousel: an endless row of the three illustrations. The one in the centre is large and
+  // filled with the gradient; the neighbours are small outlines. Every few seconds the row moves one
+  // step left: the centre one shrinks to the left as an outline, the right one grows into the centre
+  // and fills, and the next one slides in from the right. It starts with nothing on the left.
+  var PILLARS = [1, 2, 3].map(function (n) {
+    return { stroke: "assets/work/claremont-pillars/pillar-" + n + "-stroke.webp", fill: "assets/work/claremont-pillars/pillar-" + n + "-fill.webp" };
+  });
+
+  function startPillars() {
+    var stage = sheet.querySelector(".case-pillars");
+    if (!stage) return;
+    var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var items = {}; // keyed by position in the endless row
+    var step = 0;
+    var timer = null;
+
+    function add(n) {
+      var p = PILLARS[n % 3];
+      var el = document.createElement("div");
+      el.className = "case-pillars__item";
+      el.innerHTML = '<img src="' + p.stroke + '" alt="" decoding="async"><img class="case-pillars__fill" src="' + p.fill + '" alt="" decoding="async">';
+      el.style.setProperty("--o", n - step);
+      stage.appendChild(el);
+      items[n] = el;
+    }
+
+    function place() {
+      Object.keys(items).forEach(function (n) {
+        var o = n - step;
+        if (o < -2) { items[n].remove(); delete items[n]; return; }
+        items[n].style.setProperty("--o", o);
+        items[n].classList.toggle("is-centre", o === 0);
+        items[n].classList.toggle("is-away", Math.abs(o) > 1);
+      });
+    }
+
+    add(0);
+    add(1);
+    place();
+    if (still) return;
+
+    function next() {
+      // The newcomer starts out of view on the right; force a layout so it slides in from there
+      add(step + 2);
+      items[step + 2].classList.add("is-away");
+      void stage.offsetWidth;
+      step++;
+      place();
+    }
+
+    // Only run while the frame is on screen
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) {
+        if (!timer) timer = setInterval(next, 3400);
+      } else {
+        clearInterval(timer);
+        timer = null;
+      }
+    }, { root: sheet });
+    io.observe(stage);
   }
 
   function gallery(count) {
@@ -1045,6 +1110,7 @@
       "</a>";
 
     setupCarousel();
+    startPillars();
     preloadAhead();
     if (window.siteMotion) window.siteMotion.scan(sheet);
   }

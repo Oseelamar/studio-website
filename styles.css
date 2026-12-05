@@ -1982,6 +1982,63 @@ html[data-input="keyboard"] .case-close:focus-visible {
   }
 }
 
+/* Claremont-Amani pillars carousel (case-study.js startPillars). Each item's --o is its place
+   in the row: 0 centre, ±1 the small outlines either side, ±2 just out of view. */
+.case-pillars {
+  --gap: 33cqw;  /* centre to neighbour */
+  --w: 46cqw;    /* width of the centre illustration */
+  --small: 0.48;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #032449;
+}
+
+.case-pillars__item {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--w);
+  aspect-ratio: 832 / 664;
+  transform: translate(-50%, -50%) translateX(calc(var(--o) * var(--gap))) scale(var(--small));
+  transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.8s ease;
+}
+
+.case-pillars__item.is-centre {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.case-pillars__item.is-away {
+  opacity: 0;
+}
+
+.case-pillars__item > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.case-pillars__fill {
+  opacity: 0;
+  transition: opacity 0.9s ease 0.2s;
+}
+
+.is-centre > .case-pillars__fill {
+  opacity: 1;
+}
+
+/* Phones: a squarer frame with a bigger centre piece; the neighbours peek in from the edges */
+@media (max-width: 600px) {
+  .case-pillars {
+    --gap: 44cqw;
+    --w: 70cqw;
+    --small: 0.42;
+  }
+}
+
 /* ==========================================================================
    Scroll-in motion (motion.js). Only active when the <html> element has the
    "motion" class, which the head script skips for Reduce Motion.
