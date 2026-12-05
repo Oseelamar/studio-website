@@ -1304,14 +1304,14 @@ html[data-input="keyboard"] .case-close:focus-visible {
   margin-top: 160px;
 }
 
-/* 315px wide, or wider when a single word of the heading needs it */
+/* 375px wide, or wider when a single word of the heading needs it */
 .case-chapter__head {
   display: flex;
   flex-direction: column;
   gap: 20px;
   flex: none;
   width: min-content;
-  min-width: 315px;
+  min-width: 375px;
 }
 
 .case-chapter__title {
