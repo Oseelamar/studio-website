@@ -20,12 +20,24 @@
     { x: 0.93, y: 0.86, s: 0.30, a: 0.55, sp: 0.24, ph: 4.0 },
     { x: 0.10, y: 0.50, s: 0.26, a: 0.18, sp: 0.30, ph: 1.2 },
     { x: 0.52, y: 0.80, s: 0.20, a: 0.75, sp: 0.33, ph: 5.3 },
+    { x: 0.85, y: 0.22, s: 0.17, a: 0.45, sp: 0.36, ph: 3.4 },
   ];
   var MOBILE = [
     { x: 0.60, y: 0.40, s: 0.80, a: 1.00, sp: 0.22, ph: 0.0 },
     { x: 0.18, y: 0.20, s: 0.36, a: 0.32, sp: 0.28, ph: 2.1 },
     { x: 0.88, y: 0.70, s: 0.34, a: 0.55, sp: 0.25, ph: 4.0 },
   ];
+
+  // Nudge every peel's place, size, speed and timing a little on each visit so the
+  // arrangement never feels set out on a grid
+  function jitter(list) {
+    return list.map(function (c) {
+      var r = function (n) { return (Math.random() - 0.5) * 2 * n; };
+      return { x: c.x + r(0.035), y: c.y + r(0.035), s: c.s * (1 + r(0.1)), a: c.a, sp: c.sp * (1 + r(0.2)), ph: Math.random() * Math.PI * 2 };
+    });
+  }
+  DESKTOP = jitter(DESKTOP);
+  MOBILE = jitter(MOBILE);
 
   var dpr, w, h, shapes = [];
   var LEVELS = 6; // dots are batched into a few opacity levels, which keeps drawing fast
