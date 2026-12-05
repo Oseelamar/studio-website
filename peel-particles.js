@@ -1,4 +1,4 @@
-// Orange Peel hero particles: the peel mark drawn as clouds of dots that turn slowly in 3D,
+// Orange Peel hero particles: the peel mark drawn as clouds of dots that drift slowly around the hero,
 // gather into shape on load and scatter away from the pointer. Inspired by the NEXUS hero.
 // Put <canvas class="hero__particles" data-color="#fff"></canvas> inside the hero.
 (function () {
@@ -15,17 +15,18 @@
   // Where each peel sits in the hero: centre (fraction of width/height), size (fraction of the
   // hero's shorter side), opacity, and its own turning speed and phase
   var DESKTOP = [
-    { x: 0.70, y: 0.44, s: 0.78, a: 1.00, sp: 0.21, ph: 0.0 },
-    { x: 0.36, y: 0.30, s: 0.34, a: 0.32, sp: 0.27, ph: 2.1 },
-    { x: 0.93, y: 0.86, s: 0.30, a: 0.55, sp: 0.24, ph: 4.0 },
-    { x: 0.10, y: 0.50, s: 0.26, a: 0.18, sp: 0.30, ph: 1.2 },
-    { x: 0.52, y: 0.80, s: 0.20, a: 0.75, sp: 0.33, ph: 5.3 },
-    { x: 0.85, y: 0.22, s: 0.17, a: 0.45, sp: 0.36, ph: 3.4 },
+    { x: 0.70, y: 0.44, s: 0.74, a: 1.00, sp: 0.16, ph: 0.0 },
+    { x: 0.36, y: 0.30, s: 0.32, a: 0.70, sp: 0.21, ph: 2.1 },
+    { x: 0.93, y: 0.86, s: 0.30, a: 0.80, sp: 0.18, ph: 4.0 },
+    { x: 0.10, y: 0.48, s: 0.24, a: 0.55, sp: 0.23, ph: 1.2 },
+    { x: 0.52, y: 0.80, s: 0.20, a: 0.90, sp: 0.25, ph: 5.3 },
+    { x: 0.85, y: 0.22, s: 0.17, a: 0.75, sp: 0.27, ph: 3.4 },
+    { x: 0.24, y: 0.20, s: 0.15, a: 0.65, sp: 0.29, ph: 0.7 },
   ];
   var MOBILE = [
-    { x: 0.60, y: 0.40, s: 0.80, a: 1.00, sp: 0.22, ph: 0.0 },
-    { x: 0.18, y: 0.20, s: 0.36, a: 0.32, sp: 0.28, ph: 2.1 },
-    { x: 0.88, y: 0.70, s: 0.34, a: 0.55, sp: 0.25, ph: 4.0 },
+    { x: 0.60, y: 0.40, s: 0.80, a: 1.00, sp: 0.17, ph: 0.0 },
+    { x: 0.18, y: 0.20, s: 0.36, a: 0.70, sp: 0.22, ph: 2.1 },
+    { x: 0.88, y: 0.70, s: 0.34, a: 0.80, sp: 0.19, ph: 4.0 },
   ];
 
   // Nudge every peel's place, size, speed and timing a little on each visit so the
@@ -55,16 +56,14 @@
     var side = Math.min(w, h) * (w < 768 ? 1.1 : 1);
     var old = shapes;
     shapes = layout.map(function (c, si) {
-      // Smaller peels use every 2nd or 3rd point so they aren't denser than the big one
-      var every = c.s > 0.6 ? 1 : c.s > 0.3 ? 2 : 3;
+      // Smaller peels use every 2nd point so they aren't denser than the big one
+      var every = c.s > 0.5 ? 1 : 2;
       var n = Math.floor(PEEL.length / 3 / every), pts = new Float32Array(n * 7);
       for (var i = 0; i < n; i++) {
         var j = i * every * 3;
-        var x = PEEL[j], y = -PEEL[j + 1], k = PEEL[j + 2];
-        // Depth: the ribbon twists, so give the skin and the pith opposite curves
-        var z = 0.22 * Math.sin(y * 3.1 + x * 1.3) * (k ? -1 : 1) + (Math.random() - 0.5) * 0.06;
+        var x = PEEL[j], y = PEEL[j + 1], k = PEEL[j + 2];
         var o = i * 7;
-        pts[o] = x; pts[o + 1] = y; pts[o + 2] = z; pts[o + 3] = k;
+        pts[o] = x; pts[o + 1] = y; pts[o + 2] = 0; pts[o + 3] = k;
         // offset from the target (starts scattered so the shape gathers on load) and velocity
         var prev = old[si];
         if (prev && prev.pts.length === pts.length) { pts[o + 4] = prev.pts[o + 4]; pts[o + 5] = prev.pts[o + 5]; }
@@ -88,17 +87,13 @@
       var c = s.c, pts = s.pts, half = s.size / 2;
       var paths = [];
       for (var l = 0; l < LEVELS; l++) paths.push(new Path2D());
-      var cx = c.x * w, cy = c.y * h + Math.sin(t * c.sp * 2.3 + c.ph) * s.size * 0.025;
-      var ay = Math.sin(t * c.sp + c.ph) * 0.75;           // swing left and right
-      var ax = 0.25 + Math.sin(t * c.sp * 0.7 + c.ph) * 0.12; // slight tilt toward the viewer
-      var cyA = Math.cos(ay), syA = Math.sin(ay), cxA = Math.cos(ax), sxA = Math.sin(ax);
+      // The whole peel drifts around its spot on a slow, wandering path; it never turns or tilts
+      var cx = (c.x + 0.05 * Math.sin(t * c.sp + c.ph) + 0.025 * Math.sin(t * c.sp * 1.9 + c.ph * 2)) * w;
+      var cy = (c.y + 0.05 * Math.cos(t * c.sp * 0.8 + c.ph) + 0.025 * Math.sin(t * c.sp * 1.6 + c.ph * 3)) * h;
       var n = pts.length / 7;
       for (var i = 0; i < n; i++) {
-        var o = i * 7, x = pts[o], y = pts[o + 1], z = pts[o + 2];
-        var x1 = x * cyA + z * syA, z1 = -x * syA + z * cyA;
-        var y1 = y * cxA - z1 * sxA, z2 = y * sxA + z1 * cxA;
-        var p = 3 / (3 - z2);
-        var tx = cx + x1 * p * half, ty = cy - y1 * p * half;
+        var o = i * 7;
+        var tx = cx + pts[o] * half, ty = cy - pts[o + 1] * half;
 
         // Spring back to the target; the pointer pushes dots out of its way
         var ox = pts[o + 4], oy = pts[o + 5];
@@ -115,9 +110,9 @@
           ox += s.vx[i] * dt; oy += s.vy[i] * dt;
           pts[o + 4] = ox; pts[o + 5] = oy;
         }
-        // Nearer dots are larger and brighter; the pith side is quieter than the skin
-        var size = (pts[o + 3] ? 1.4 : 2) * p * (s.size > 300 ? 1 : 0.85);
-        var lit = (pts[o + 3] ? 0.5 : 1) * Math.max(0.35, Math.min(1, 0.75 + z2));
+        // The pith side of the ribbon is a little quieter than the skin
+        var size = (pts[o + 3] ? 1.6 : 2.1) * (s.size > 300 ? 1 : 0.9);
+        var lit = pts[o + 3] ? 0.7 : 1;
         paths[Math.min(LEVELS - 1, Math.floor(lit * LEVELS))].rect(tx + ox - size / 2, ty + oy - size / 2, size, size);
       }
       for (var l = 0; l < LEVELS; l++) {
