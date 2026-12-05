@@ -328,38 +328,6 @@ html.menu-open {
   letter-spacing: -1.92px;
 }
 
-.hero__link {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--color-accent);
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 16px;
-  line-height: normal;
-  letter-spacing: 0.32px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.hero__link span {
-  text-underline-offset: 4px;
-}
-
-.hero__link:hover span,
-.hero__link:focus-visible span {
-  text-decoration: underline;
-}
-
-.hero__link img {
-  transition: transform 0.2s ease;
-}
-
-.hero__link:hover img,
-.hero__link:focus-visible img {
-  transform: translate(2px, -2px);
-}
-
 /* Section label: "— SELECTED WORKS ———" */
 .section-label {
   display: flex;
