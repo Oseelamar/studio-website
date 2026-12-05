@@ -966,6 +966,11 @@ html[data-input="keyboard"] .case-close:focus-visible {
   margin-top: 120px;
 }
 
+/* Full-width images stacked as one set (case-study.js `stack: true`) */
+.case-figure.case-figure--stacked {
+  margin-top: 12px;
+}
+
 /* A full-width image straight after the colour palette sits close to it, as one block */
 .case-palette + .case-figure--full {
   margin-top: 12px;

@@ -53,6 +53,7 @@
   var px, py, vx, vy, hx, hy, kind, owner, stiff, seed; // one entry per dot, across all peels
   var head, next, cols, rows;
   var mouse = { x: -1e4, y: -1e4, on: false };
+  var overlay = document.getElementById("case-study");
   var t0 = performance.now(), last = t0, raf = 0, running = false;
 
   function centre(c, t) {
@@ -207,6 +208,8 @@
     var dt = Math.min((now - last) / 1000, 1 / 30);
     last = now;
     var t = (now - t0) / 1000;
+    // Nothing to do while a case study covers the hero
+    if (overlay && overlay.classList.contains("is-open")) { if (running) raf = requestAnimationFrame(frame); return; }
     // One step per frame at 60fps; two half steps keep the springs steady when frames are slow
     if (dt > 1 / 50) { step(dt / 2, t); step(dt / 2, t); } else step(dt, t);
     draw();

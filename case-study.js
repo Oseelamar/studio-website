@@ -87,17 +87,6 @@
           ] },
         {
           type: "chapter",
-          title: "Typography",
-          body: [
-            "Typography became one of the primary tools for establishing the site’s character.",
-            "The direction called for a serif typeface, so we explored options that could bring an editorial and institutional quality to the experience without making it feel dated.",
-            "The final typographic direction was intentionally refined — giving the site a sense of authority while maintaining readability and accessibility.",
-            "The type needed to feel like it belonged to an organisation dealing with serious research, not a generic technology company.",
-          ],
-        },
-        { type: "media", variant: "full" },
-        {
-          type: "chapter",
           title: "Making Assets Feel Present — Without Being Overpowering",
           body: [
             "One of the visual challenges was figuring out how to use supporting assets without allowing them to dominate the interface.",
@@ -619,7 +608,8 @@
             "Baloo 2, a rounded typeface, keeps every headline friendly without losing clarity.",
           ],
         },
-        { type: "gallery", count: 4 },
+        { type: "media", variant: "full", ratio: "2000 / 833", image: { src: "assets/work/nookly-typography.webp", alt: "Baloo 2 type specimen: a large Aa with an orange Baloo 2 label above the alphabet, on pastel yellow" } },
+        { type: "media", variant: "full", ratio: "2000 / 972", stack: true, image: { src: "assets/work/nookly-colours.webp", alt: "Six pastel colour tiles with hand-drawn loops: orange, purple, green, yellow, blue and pink" } },
         {
           type: "chapter",
           label: "The Website",
@@ -1050,10 +1040,12 @@
               '<div class="case-media' + (m ? " case-media--mobile-crop" : "") + (m && m.pan ? " case-media--pan" : "") + '" style="aspect-ratio:' + (s.ratio || "1440 / 900") +
               (m ? ";--m-height:" + m.height + ";--m-position:" + m.position : "") + '">');
         }
-        // Optional `ratio` keeps a full-width image or video at its own shape on every screen
+        // Optional `ratio` keeps a full-width image or video at its own shape on every screen;
+        // `stack: true` sits it close under the block before, as one set
+        var full = "case-figure--full" + (s.stack ? " case-figure--stacked" : "");
         return s.ratio
-          ? figure("case-figure--full", s.caption, s.image).replace('<div class="case-media">', '<div class="case-media" style="aspect-ratio:' + s.ratio + '">')
-          : figure("case-figure--full", s.caption, s.image);
+          ? figure(full, s.caption, s.image).replace('<div class="case-media">', '<div class="case-media" style="aspect-ratio:' + s.ratio + '">')
+          : figure(full, s.caption, s.image);
       case "gallery":
         return gallery(s.count || 4);
       case "statement":
