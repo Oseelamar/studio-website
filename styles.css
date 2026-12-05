@@ -75,6 +75,21 @@ img {
   padding: 41px var(--gutter) 56px;
 }
 
+/* Particle peels behind the hero copy (peel-particles.js) */
+.hero__particles {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero__content {
+  position: relative;
+  z-index: 1;
+}
+
 /* Header */
 .site-header {
   position: relative;
