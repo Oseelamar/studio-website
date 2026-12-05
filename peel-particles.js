@@ -208,8 +208,9 @@
     var dt = Math.min((now - last) / 1000, 1 / 30);
     last = now;
     var t = (now - t0) / 1000;
-    // Nothing to do while a case study covers the hero
-    if (overlay && overlay.classList.contains("is-open")) { if (running) raf = requestAnimationFrame(frame); return; }
+    // Nothing to do while a case study covers the hero...
+    // ...or while the orange intro curtain is still up (the dots pour in once it slides away)
+    if (document.documentElement.classList.contains("intro-playing") || (overlay && overlay.classList.contains("is-open"))) { if (running) raf = requestAnimationFrame(frame); return; }
     // One step per frame at 60fps; two half steps keep the springs steady when frames are slow
     if (dt > 1 / 50) { step(dt / 2, t); step(dt / 2, t); } else step(dt, t);
     draw();

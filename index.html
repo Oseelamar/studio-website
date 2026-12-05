@@ -19,12 +19,49 @@
       setTimeout(function () { if (!window.siteMotion) document.documentElement.classList.remove("motion"); }, 3000);
     }
   </script>
+  <script>
+    // Orange intro: plays once per visit on the homepage. Skipped for Reduce Motion, for links
+    // straight into a case study, and once it has been seen in this browser session
+    (function () {
+      var seen = false;
+      try { seen = sessionStorage.getItem("op-intro") === "1"; } catch (e) {}
+      var skip = seen || /^#work\//.test(location.hash) || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      document.documentElement.classList.add(skip ? "no-intro" : "intro-playing");
+    })();
+  </script>
   <link rel="preload" href="assets/fonts/ABCAreal-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/ABCAreal-Medium.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=59">
+  <link rel="stylesheet" href="styles.css?v=61">
   <script defer src="https://portfolio-analytics.collinsabuduac.workers.dev/t.js"></script>
 </head>
 <body>
+  <!-- Orange intro curtain: "Orange" then "Peel" rise into place, then the curtain slides away -->
+  <div class="intro" aria-hidden="true">
+    <p class="intro__word"><span class="intro__line"><span>Orange</span></span><span class="intro__line"><span>Peel</span></span></p>
+  </div>
+  <script>
+    (function () {
+      var root = document.documentElement;
+      if (!root.classList.contains("intro-playing")) return;
+      var intro = document.querySelector(".intro");
+      function done() {
+        root.classList.remove("intro-playing");
+        root.classList.add("no-intro");
+        try { sessionStorage.setItem("op-intro", "1"); } catch (e) {}
+      }
+      // Hold the name on screen for a beat once the font is in, then slide the curtain down
+      var ready = document.fonts && document.fonts.load ? document.fonts.load('500 100px "ABC Areal"') : Promise.resolve();
+      var go = function () {
+        intro.classList.add("is-in");
+        setTimeout(function () {
+          intro.classList.add("is-leaving");
+          intro.addEventListener("transitionend", done, { once: true });
+          setTimeout(done, 1400); // in case transitionend never fires
+        }, 1900);
+      };
+      Promise.race([ready, new Promise(function (r) { setTimeout(r, 900); })]).then(go, go);
+    })();
+  </script>
   <main class="hero">
     <header class="site-header">
       <a class="site-logo" href="#" aria-label="Orange Peel home"><img src="assets/logo-orange-peel.svg?v=2" width="145" height="27" alt="Orange Peel"></a>
@@ -223,7 +260,7 @@
 
   <script src="motion.js?v=5" defer></script>
   <script src="menu.js?v=4" defer></script>
-  <script src="peel-particles.js?v=7" defer></script>
+  <script src="peel-particles.js?v=8" defer></script>
   <script src="case-study.js?v=69" defer></script>
 </body>
 </html>
